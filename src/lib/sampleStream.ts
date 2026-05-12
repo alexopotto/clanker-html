@@ -1,6 +1,6 @@
 // A real session captured from `copilot -p "hello" --output-format json --stream on`,
 // kept as the textarea's initial value so the page is useful with zero input.
-export const sampleStream = `alexander.opalic@S0197237 lobster_calypso % copilot -p "hello" --output-format json --stream on
+export const sampleStream = `user@hostname ~ % copilot -p "hello" --output-format json --stream on
 {"type":"session.mcp_server_status_changed","data":{"serverName":"github-mcp-server","status":"connected"},"id":"7c41a3ef-dbfe-4c39-a575-ccb082451b65","timestamp":"2026-05-12T10:07:38.066Z","parentId":"15216fdf-c1a8-4651-88ac-e1576edf713f","ephemeral":true}
 {"type":"session.mcp_servers_loaded","data":{"servers":[{"name":"github-mcp-server","status":"connected","source":"builtin"}]},"id":"3ae0b081-dcaa-4b5b-a13a-6cad4dfb9f7e","timestamp":"2026-05-12T10:07:38.409Z","parentId":"4b1c5acd-ecce-46f4-8ef4-dd47bda809af","ephemeral":true}
 {"type":"session.skills_loaded","data":{"skills":[]},"id":"87923df7-05ff-4e2f-af6c-87d306a69f59","timestamp":"2026-05-12T10:07:38.409Z","parentId":"4b1c5acd-ecce-46f4-8ef4-dd47bda809af","ephemeral":true}
