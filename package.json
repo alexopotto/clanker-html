@@ -15,7 +15,9 @@
     "format": "oxfmt src/"
   },
   "dependencies": {
+    "fflate": "^0.8.2",
     "marked": "^18.0.3",
+    "shiki": "^4.0.2",
     "vue": "^3.5.32",
     "vue-router": "^5.0.6",
     "zod": "^4.4.3"

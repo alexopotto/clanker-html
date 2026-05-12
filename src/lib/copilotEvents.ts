@@ -229,3 +229,79 @@ export const isToolStart = (e: CopilotEvent): e is ToolExecutionStartEvent =>
   e.type === 'tool.execution_start'
 export const isToolComplete = (e: CopilotEvent): e is ToolExecutionCompleteEvent =>
   e.type === 'tool.execution_complete'
+
+// ---------- reasoning aggregation ----------
+
+export type AssistantReasoningEvent = Extract<CopilotEvent, { type: 'assistant.reasoning' }>
+
+export type AggregatedReasoning = {
+  reasoningId: string
+  content: string
+}
+
+export function aggregateReasoningContent(
+  events: CopilotEvent[],
+): Map<string, AggregatedReasoning> {
+  const map = new Map<string, AggregatedReasoning>()
+  for (const ev of events) {
+    if (ev.type === 'assistant.reasoning_delta') {
+      const id = ev.data.reasoningId
+      const entry = map.get(id) ?? { reasoningId: id, content: '' }
+      entry.content += ev.data.deltaContent
+      map.set(id, entry)
+    } else if (ev.type === 'assistant.reasoning') {
+      const id = ev.data.reasoningId
+      map.set(id, {
+        reasoningId: id,
+        content: ev.data.content || map.get(id)?.content || '',
+      })
+    }
+  }
+  return map
+}
+
+// ---------- session summary ----------
+
+export type SessionSummary = {
+  turns: number
+  toolCalls: number
+  model: string | null
+  apiDurationMs: number | null
+  sessionDurationMs: number | null
+  exitCode: number | null
+  linesAdded: number | null
+  linesRemoved: number | null
+  filesModified: string[] | null
+}
+
+export function computeSessionSummary(events: CopilotEvent[]): SessionSummary {
+  let turns = 0
+  let toolCalls = 0
+  let model: string | null = null
+  let apiDurationMs: number | null = null
+  let sessionDurationMs: number | null = null
+  let exitCode: number | null = null
+  let linesAdded: number | null = null
+  let linesRemoved: number | null = null
+  let filesModified: string[] | null = null
+
+  for (const ev of events) {
+    if (ev.type === 'assistant.turn_start') turns++
+    if (ev.type === 'tool.execution_start') toolCalls++
+    if (ev.type === 'session.tools_updated') model = ev.data.model
+    if (ev.type === 'assistant.message' && !model) model = ev.data.model
+    if (ev.type === 'result') {
+      apiDurationMs = ev.usage.totalApiDurationMs ?? null
+      sessionDurationMs = ev.usage.sessionDurationMs ?? null
+      exitCode = ev.exitCode
+      const cc = ev.usage.codeChanges
+      if (cc) {
+        linesAdded = cc.linesAdded
+        linesRemoved = cc.linesRemoved
+        filesModified = cc.filesModified
+      }
+    }
+  }
+
+  return { turns, toolCalls, model, apiDurationMs, sessionDurationMs, exitCode, linesAdded, linesRemoved, filesModified }
+}
