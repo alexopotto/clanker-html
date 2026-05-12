@@ -4,7 +4,7 @@ import EventCard from '@/components/EventCard.vue'
 import { aggregateAssistantMessages, parseCopilotStream } from '@/lib/copilotEvents'
 import { sampleStream } from '@/lib/sampleStream'
 
-const input = ref(sampleStream)
+const input = ref('')
 const showEphemeral = ref(false)
 
 const parsed = computed(() => parseCopilotStream(input.value))
