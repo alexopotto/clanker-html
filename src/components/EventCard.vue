@@ -117,12 +117,16 @@ const toolName = computed(
 const toolArgs = computed(
   () => toolStartEvent.value?.data.arguments ?? props.toolPair?.start?.data.arguments,
 )
-const toolArgsJson = computed(() =>
-  toolArgs.value ? JSON.stringify(toolArgs.value, null, 2) : '',
-)
+const toolArgsIsString = computed(() => typeof toolArgs.value === 'string')
+const toolArgsJson = computed(() => {
+  const args = toolArgs.value
+  if (!args) return ''
+  return typeof args === 'string' ? args : JSON.stringify(args, null, 2)
+})
 const toolArgsHtml = computed(() => {
   void shikiReady.value
-  return toolArgsJson.value ? highlightToHtml(toolArgsJson.value, 'json') : ''
+  if (!toolArgsJson.value) return ''
+  return highlightToHtml(toolArgsJson.value, toolArgsIsString.value ? 'text' : 'json')
 })
 
 const toolResult = computed(() => {

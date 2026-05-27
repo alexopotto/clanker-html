@@ -126,6 +126,8 @@ export function summarize(event: CopilotEvent): string {
       return truncate(event.data.deltaContent)
     case 'tool.execution_start':
       return `${event.data.toolName}(${formatToolArgs(event.data.arguments)})`
+    case 'tool.execution_partial_result':
+      return truncate(event.data.partialOutput, 120)
     case 'tool.execution_complete': {
       if (event.data.success) {
         const content = event.data.result?.content
@@ -148,7 +150,8 @@ export function summarize(event: CopilotEvent): string {
   }
 }
 
-function formatToolArgs(args: Record<string, unknown>): string {
+function formatToolArgs(args: string | Record<string, unknown>): string {
+  if (typeof args === 'string') return truncate(args, 80)
   const [first] = Object.entries(args)
   if (!first) return ''
   const [key, val] = first

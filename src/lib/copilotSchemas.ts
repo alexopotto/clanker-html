@@ -90,11 +90,16 @@ export const UserMessage = z.object({
 
 // ---------- assistant.* ----------
 
+// `function` tools send arguments as a JSON object; `custom` tools (e.g.
+// apply_patch) send them as a raw string. `type` likewise varies by tool
+// kind ('function', 'custom', …), so we keep it permissive.
+const ToolArguments = z.union([z.record(z.string(), z.unknown()), z.string()])
+
 const ToolRequest = z.object({
   toolCallId: z.string(),
   name: z.string(),
-  arguments: z.record(z.string(), z.unknown()),
-  type: z.literal('function'),
+  arguments: ToolArguments,
+  type: z.string(),
   intentionSummary: z.string().optional(),
 }).loose()
 
@@ -205,7 +210,7 @@ export const ToolExecutionStart = z.object({
   data: z.object({
     toolCallId: z.string(),
     toolName: z.string(),
-    arguments: z.record(z.string(), z.unknown()),
+    arguments: ToolArguments,
     turnId: z.string().optional(),
   }).loose(),
   ...envelopeBase,
@@ -220,6 +225,17 @@ const ToolError = z.object({
   message: z.string(),
   code: z.string(),
 }).loose()
+
+// Streamed incrementally while a long-running tool is still executing.
+export const ToolExecutionPartialResult = z.object({
+  type: z.literal('tool.execution_partial_result'),
+  data: z.object({
+    toolCallId: z.string(),
+    partialOutput: z.string(),
+    turnId: z.string().optional(),
+  }).loose(),
+  ...envelopeBase,
+})
 
 export const ToolExecutionComplete = z.object({
   type: z.literal('tool.execution_complete'),
@@ -275,6 +291,7 @@ export const CopilotEvent = z.discriminatedUnion('type', [
   AssistantReasoning,
   AssistantReasoningDelta,
   ToolExecutionStart,
+  ToolExecutionPartialResult,
   ToolExecutionComplete,
   ResultEvent,
 ])
@@ -287,8 +304,10 @@ export type AssistantMessageDeltaEvent = z.infer<typeof AssistantMessageDelta>
 export type UserMessageEvent = z.infer<typeof UserMessage>
 export type ToolExecutionStartEvent = z.infer<typeof ToolExecutionStart>
 export type ToolExecutionCompleteEvent = z.infer<typeof ToolExecutionComplete>
+export type ToolExecutionPartialResultEvent = z.infer<typeof ToolExecutionPartialResult>
 export type ResultEventT = z.infer<typeof ResultEvent>
 export type ToolRequestT = z.infer<typeof ToolRequest>
+export type ToolArgumentsT = z.infer<typeof ToolArguments>
 
 // Parse a single line against the discriminated union. Events with an
 // unrecognized `type` surface as parse errors so the union stays strict.
